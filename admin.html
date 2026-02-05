@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIFITNESS • Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --roxo:#a200ff;
+  --rosa:#ff00b7;
+  --verde:#00ff88;
+  --vermelho:#ff3366;
+}
+img{
+  width:110px;height:110px;border-radius:20px;
+  border:3px solid #a200ff;
+  box-shadow:0 0 20px rgba(162,0,255,.6)
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{text-align: center;
+  font-family:Poppins,sans-serif;
+  background:linear-gradient(135deg,#0d001a,#1c002e);
+  color:#fff;
+}
+
+header{
+  text-align:center;
+  padding:20px;
+  border-bottom:2px solid var(--roxo);
+}
+
+.container{
+  max-width:480px;
+  margin:auto;
+  padding:15px;
+}
+
+.card{text-align: center;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(162,0,255,.4);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+}
+
+h2{color:var(--roxo);margin-bottom:12px}
+
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:2px solid rgba(162,0,255,.3);
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.btn-main{background:linear-gradient(135deg,var(--roxo),var(--rosa));color:#fff}
+.btn-pay{background:var(--verde);color:#000;margin-top:6px}
+.btn-del{background:var(--vermelho);color:#fff;margin-top:6px}
+.btn-wa{background:#25d366;color:#000;margin-top:6px}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.stat{
+  background:rgba(255,255,255,.08);
+  border-radius:14px;
+  padding:10px;
+  text-align:center;
+}
+
+.stat strong{font-size:1.4rem;color:var(--roxo)}
+
+.aluno{
+  background:rgba(255,255,255,.05);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+
+.ok{color:var(--verde);font-weight:700}
+.bad{color:var(--vermelho);font-weight:700}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ALIFITNESS • ADMIN</h1>
+</header>
+
+<div class="container">
+<img src="IMAGENS/ALIFI.jpg" style="margin-bottom: 20px;">
+<!-- LOGIN -->
+<div id="loginBox" class="card">
+  <h2>Login</h2>
+  <input id="email" type="email" placeholder="Email">
+  <input id="senha" type="password" placeholder="Senha">
+  <button class="btn-main" onclick="login()">Entrar</button>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" style="display:none">
+
+<div class="stats">
+  <div class="stat"><strong id="total">0</strong>Total</div>
+  <div class="stat"><strong id="emdia">0</strong>Em dia</div>
+  <div class="stat"><strong id="atrasados">0</strong>Atrasados</div>
+</div>
+
+<div class="card">
+  <h2>Novo Aluno</h2>
+  <input id="nome" placeholder="Nome">
+  <input id="telefone" placeholder="Telefone (DDD)">
+  <input id="valor" type="number" placeholder="Valor mensal">
+  <button class="btn-main" onclick="salvar()">Cadastrar</button>
+</div>
+
+<div id="lista"></div>
+
+<button class="btn-main" onclick="logout()">Sair</button>
+
+</div>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAPchsTk5OEL0GQ48P-5YXxmhM-SbBx2gY",
+  authDomain:"alifitnes-c354b.firebaseapp.com",
+  projectId:"alifitnes-c354b"
+});
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+
+function gerarCodigo(){
+  return Math.floor(1000 + Math.random()*9000);
+}
+
+function somar30(data){
+  const d=new Date(data);
+  d.setDate(d.getDate()+30);
+  return d;
+}
+
+/* LOGIN */
+function login(){
+  auth.signInWithEmailAndPassword(email.value,senha.value)
+}
+
+auth.onAuthStateChanged(u=>{
+  loginBox.style.display=u?"none":"block";
+  admin.style.display=u?"block":"none";
+  if(u) carregar();
+});
+
+/* SALVAR */
+async function salvar(){
+  const hoje=new Date();
+  await db.collection("alunos").add({
+    nome:nome.value,
+    telefone:telefone.value,
+    valor:Number(valor.value),
+    codigo:gerarCodigo(),
+    vencimento:somar30(hoje),
+    criadoEm:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  nome.value=telefone.value=valor.value="";
+  carregar();
+}
+
+/* LISTAR */
+async function carregar(){
+  lista.innerHTML="";
+  let t=0,e=0,a=0;
+  const hoje=new Date();
+
+  const snap=await db.collection("alunos").get();
+  snap.forEach(doc=>{
+    const d=doc.data();
+    const venc=d.vencimento.toDate();
+    const atrasado=hoje>venc;
+
+    t++;
+    atrasado?a++:e++;
+
+    lista.innerHTML+=`
+      <div class="aluno">
+        <strong>${d.nome}</strong><br>
+        Código: <b>${d.codigo}</b><br>
+        Vencimento: ${venc.toLocaleDateString("pt-BR")}<br>
+        <span class="${atrasado?'bad':'ok'}">
+          ${atrasado?'Atrasado':'Em dia'}
+        </span>
+        <button class="btn-pay" onclick="pagar('${doc.id}')">Registrar pagamento</button>
+        ${atrasado?`
+        <button class="btn-wa" onclick="cobrar('${d.telefone}','${d.nome}')">
+          Cobrar WhatsApp
+        </button>`:""}
+        <button class="btn-del" onclick="excluir('${doc.id}')">Excluir</button>
+      </div>`;
+  });
+
+  total.innerText=t;
+  emdia.innerText=e;
+  atrasados.innerText=a;
+}
+
+/* PAGAR */
+async function pagar(id){
+  const ref=db.collection("alunos").doc(id);
+  const d=(await ref.get()).data();
+  await ref.update({vencimento:somar30(d.vencimento.toDate())});
+  carregar();
+}
+
+function cobrar(tel,nome){
+  window.open(`https://wa.me/55${tel}?text=Olá ${nome}, sua mensalidade está em atraso. Vamos regularizar?`);
+}
+
+function excluir(id){
+  if(confirm("Excluir aluno?")){
+    db.collection("alunos").doc(id).delete();
+    carregar();
+  }
+}
+
+function logout(){auth.signOut();}
+</script>
+
+</body>
+</html>

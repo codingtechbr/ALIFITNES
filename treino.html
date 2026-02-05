@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIFITNESS | Treino do Dia</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:Poppins,sans-serif;
+  background:radial-gradient(circle at top left,#1b002c,#0a0016 80%);
+  color:#fff;
+  min-height:100vh;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* HEADER */
+header{text-align:center;margin-bottom:20px;}
+header h1{color:#a200ff;font-size:1.9rem;}
+header p{color:#ccc;font-size:.9rem;}
+#frase{color:#ff4dff;margin-top:6px;font-weight:600}
+
+/* CONTAINER */
+.container{
+  width:100%;
+  max-width:480px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(162,0,255,.25);
+  border-radius:22px;
+  padding:20px;
+  backdrop-filter:blur(10px);
+}
+
+/* SELECT */
+select{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  background:#2b0040;
+  border:none;
+  color:#fff;
+  margin-bottom:15px;
+  font-size:.95rem;
+}
+
+/* INFO */
+.info{
+  display:flex;
+  justify-content:space-between;
+  font-size:.85rem;
+  color:#ccc;
+  margin-bottom:12px;
+}
+
+/* PROGRESS */
+.progress{
+  width:100%;
+  height:10px;
+  background:rgba(255,255,255,.12);
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:15px;
+}
+.progress div{
+  height:100%;
+  width:0%;
+  background:linear-gradient(135deg,#a200ff,#ff00b7);
+  transition:.3s;
+}
+
+/* EXERCÍCIO */
+.exercicio{
+  background:rgba(255,255,255,.08);
+  border-left:4px solid #a200ff;
+  border-radius:16px;
+  padding:14px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:12px;
+  transition:.3s;
+}
+.exercicio.done{
+  opacity:.5;
+  border-left-color:#00ff99;
+}
+.exercicio video{
+  width:70px;
+  height:70px;
+  border-radius:10px;
+  object-fit:cover;
+}
+.exercicio h3{font-size:1rem;}
+.exercicio p{font-size:.8rem;color:#ccc;}
+.exercicio input{transform:scale(1.4);}
+
+/* TIMER */
+.timer{
+  margin-top:18px;
+  background:rgba(255,255,255,.08);
+  border-radius:18px;
+  padding:18px;
+  text-align:center;
+}
+#tempo{
+  font-size:2.2rem;
+  color:#ff4dff;
+  margin:10px 0;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(135deg,#a200ff,#ff00b7);
+  color:#fff;
+  margin-top:10px;
+}
+
+/* FINAL */
+.finalizado{
+  display:none;
+  margin-top:20px;
+  text-align:center;
+  font-size:1.1rem;
+  color:#00ff99;
+}
+
+/* VOLTAR */
+.voltar{
+  background:rgba(255,0,60,.3);
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Treino do Dia</h1>
+  <p id="frase"></p>
+</header>
+
+<div class="container">
+
+<select id="tipo" onchange="mostrarTreino()">
+  <option value="">Selecione o treino</option>
+  <option value="peito">Peito</option>
+  <option value="costas">Costas</option>
+  <option value="pernas">Pernas</option>
+  <option value="ombros">Ombros</option>
+  <option value="bracos">Braços</option>
+  <option value="cardio">Cardio</option>
+  <option value="abdomen">Abdômen</option>
+</select>
+
+<div class="info">
+  <span id="contador">0/0 exercícios</span>
+  <span id="tempoTotal">⏱ 00:00</span>
+</div>
+
+<div class="progress"><div id="barra"></div></div>
+
+<div id="lista"></div>
+
+<div class="timer">
+  <h3>⏳ Descanso</h3>
+  <div id="tempo">00:00</div>
+  <select id="segundos">
+    <option value="30">30s</option>
+    <option value="45">45s</option>
+    <option value="60">60s</option>
+    <option value="90">90s</option>
+  </select>
+  <button onclick="iniciarDescanso()">Iniciar descanso</button>
+</div>
+
+<div id="finalizado" class="finalizado">
+  🎉 Treino concluído! Hidrate-se 💧
+</div>
+
+<button class="voltar" onclick="location.href='index.html'">⬅ Voltar</button>
+
+</div>
+
+<script>
+// FRASES
+const frases=[
+  "🔥 Um treino feito é melhor que um treino perfeito",
+  "💪 Constância constrói resultado",
+  "⚡ Você vence toda vez que não desiste",
+  "🏆 Disciplina gera liberdade"
+];
+frase.innerText=frases[Math.floor(Math.random()*frases.length)];
+
+// TREINOS COMPLETOS
+const treinos={
+  peito:[
+    ["Supino Reto","4x10","5384203"],
+    ["Supino Inclinado","3x12","5384203"],
+    ["Crucifixo","3x12","5384203"],
+    ["Flexão","3x até falha","5379383"],
+    ["Crossover","3x15","5384203"]
+  ],
+  costas:[
+    ["Puxada Alta","4x10","5320193"],
+    ["Remada Curvada","3x12","5320193"],
+    ["Remada Unilateral","3x12","5320193"],
+    ["Barra Fixa","3x falha","5379393"],
+    ["Pullover","3x15","5320193"]
+  ],
+  pernas:[
+    ["Agachamento","4x12","3253499"],
+    ["Leg Press","4x10","3253499"],
+    ["Extensora","3x15","3253499"],
+    ["Flexora","3x15","3253499"],
+    ["Panturrilha","4x20","3253499"]
+  ],
+  ombros:[
+    ["Desenvolvimento","4x10","5384203"],
+    ["Elevação Lateral","3x15","5384203"],
+    ["Elevação Frontal","3x12","5384203"],
+    ["Remada Alta","3x12","5384203"]
+  ],
+  bracos:[
+    ["Rosca Direta","4x10","5384203"],
+    ["Rosca Alternada","3x12","5384203"],
+    ["Tríceps Corda","3x15","5384203"],
+    ["Tríceps Testa","3x12","5384203"]
+  ],
+  cardio:[
+    ["Esteira","10 min","5752601"],
+    ["Bicicleta","8 min","5752601"],
+    ["Burpee","3x15","5384234"],
+    ["Polichinelo","4x25","5752601"]
+  ],
+  abdomen:[
+    ["Abdominal Reto","3x20","5384218"],
+    ["Infra","3x15","5384218"],
+    ["Prancha","3x45s","5379387"],
+    ["Oblíquo","3x20","5384218"]
+  ]
+};
+
+// CONTROLE
+let total=0, feitos=0;
+let segundosTotal=0, cronometro;
+
+function mostrarTreino(){
+  lista.innerHTML="";
+  feitos=0;
+  segundosTotal=0;
+  atualizarInfo();
+
+  clearInterval(cronometro);
+  cronometro=setInterval(()=>{
+    segundosTotal++;
+    tempoTotal.innerText="⏱ "+formatar(segundosTotal);
+  },1000);
+
+  const tipoSel=tipo.value;
+  if(!tipoSel) return;
+
+  const t=treinos[tipoSel];
+  total=t.length;
+
+  t.forEach(e=>{
+    const div=document.createElement("div");
+    div.className="exercicio";
+    div.innerHTML=`
+      <video src="https://videos.pexels.com/video-files/${e[2]}/${e[2]}-hd_1280_720_25fps.mp4" autoplay muted loop></video>
+      <div>
+        <h3>${e[0]}</h3>
+        <p>${e[1]}</p>
+      </div>
+      <input type="checkbox">
+    `;
+    div.querySelector("input").onchange=()=>{
+      div.classList.toggle("done");
+      feitos+=div.classList.contains("done")?1:-1;
+      atualizarInfo();
+    };
+    lista.appendChild(div);
+  });
+}
+
+function atualizarInfo(){
+  contador.innerText=`${feitos}/${total} exercícios`;
+  const pct=Math.round((feitos/total)*100)||0;
+  barra.style.width=pct+"%";
+  if(pct===100){
+    finalizado.style.display="block";
+    clearInterval(cronometro);
+  }
+}
+
+// DESCANSO
+let intervalo;
+function iniciarDescanso(){
+  clearInterval(intervalo);
+  let t=parseInt(segundos.value);
+  intervalo=setInterval(()=>{
+    tempo.innerText=`00:${String(t).padStart(2,"0")}`;
+    if(t--<=0){
+      clearInterval(intervalo);
+      tempo.innerText="✔";
+    }
+  },1000);
+}
+
+function formatar(s){
+  const m=Math.floor(s/60);
+  const r=s%60;
+  return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIFITNESS | Cadastro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Poppins,sans-serif;
+  background:radial-gradient(circle at top left,#1b002c,#0a0016 80%);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  color:#fff;
+}
+.card{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(162,0,255,.3);
+  border-radius:22px;
+  padding:25px;
+  backdrop-filter:blur(10px);
+}
+header{text-align:center;margin-bottom:20px}
+header h1{color:#a200ff;font-size:1.8rem}
+header p{color:#ccc;font-size:.9rem}
+
+label{font-size:.85rem;color:#ccc}
+input{
+  width:100%;
+  padding:14px;
+  margin:8px 0 16px;
+  border-radius:14px;
+  border:none;
+  background:#2b0040;
+  color:#fff;
+  font-size:1rem;
+}
+button{
+  width:100%;
+  padding:15px;
+  border-radius:16px;
+  border:none;
+  font-weight:700;
+  font-size:1rem;
+  cursor:pointer;
+  background:linear-gradient(135deg,#a200ff,#ff00b7);
+  color:#fff;
+}
+.alerta{
+  display:none;
+  margin-top:20px;
+  background:rgba(0,0,0,.6);
+  border:1px solid #ff4dff;
+  border-radius:18px;
+  padding:18px;
+  text-align:center;
+}
+.codigo{
+  font-size:2.4rem;
+  font-weight:700;
+  letter-spacing:4px;
+  margin:10px 0;
+  color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<header>
+  <h1>🏋️ ALIFITNESS</h1>
+  <p>Cadastro do aluno</p>
+</header>
+
+<label>Nome completo</label>
+<input id="nome" placeholder="Ex: João Silva">
+
+<label>Telefone</label>
+<input id="telefone" placeholder="Ex: 11999999999">
+
+<button onclick="cadastrar()">Finalizar Cadastro</button>
+
+<div class="alerta" id="alerta">
+  <h2>🎉 Cadastro concluído</h2>
+  <p>Seu código de acesso:</p>
+  <div class="codigo" id="codigo"></div>
+  <p>
+    💳 Mensalidade: <b>R$ 70,00</b><br>
+    ⚠️ Guarde este código para acessar:
+    <br>✔ Treinos
+    <br>✔ Pagamentos
+    <br>✔ Entrada na academia
+  </p>
+</div>
+</div>
+
+<script>
+// FIREBASE
+const firebaseConfig={
+  apiKey:"AIzaSyAPchsTk5OEL0GQ48P-5YXxmhM-SbBx2gY",
+  authDomain:"alifitnes-c354b.firebaseapp.com",
+  projectId:"alifitnes-c354b"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// GERA CÓDIGO 4 DÍGITOS (NUMBER)
+function gerarCodigo(){
+  return Math.floor(1000 + Math.random() * 9000);
+}
+
+// DATA + 30 DIAS
+function gerarVencimento(){
+  const data = new Date();
+  data.setDate(data.getDate() + 30);
+  return data;
+}
+
+// CADASTRAR ALUNO
+function cadastrar(){
+  const nome = document.getElementById("nome").value.trim();
+  const telefone = document.getElementById("telefone").value.trim();
+
+  if(!nome || !telefone){
+    alert("Preencha nome e telefone");
+    return;
+  }
+
+  const codigo = gerarCodigo();
+
+  const aluno = {
+    codigo: codigo,                 // number
+    nome: nome,                     // string
+    telefone: telefone,             // string
+    valor: 70,                      // number
+    criadoEm: firebase.firestore.Timestamp.fromDate(new Date()),
+    vencimento: firebase.firestore.Timestamp.fromDate(gerarVencimento())
+  };
+
+  db.collection("alunos").doc(String(codigo)).set(aluno)
+    .then(()=>{
+      document.getElementById("codigo").innerText = codigo;
+      document.getElementById("alerta").style.display = "block";
+      document.getElementById("nome").value = "";
+      document.getElementById("telefone").value = "";
+    })
+    .catch(err=>{
+      console.error(err);
+      alert("Erro ao salvar aluno");
+    });
+}
+</script>
+
+
+</body>
+</html>
